@@ -1,0 +1,60 @@
+{
+  "clientes": [
+    {
+      "id": 1,
+      "nombre": "Juan Pérez",
+      "rut": "12345678-9",
+      "cuentaRut": {
+        "numero": "1001",
+        "saldo": 150000
+      },
+      "cuentasAhorro": [
+        {
+          "numero": "2001",
+          "saldo": 500000
+        },
+        {
+          "numero": "2002",
+          "saldo": 300000
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "nombre": "María González",
+      "rut": "23456789-0",
+      "cuentaRut": {
+        "numero": "1002",
+        "saldo": 200000
+      },
+      "cuentasAhorro": [
+        {
+          "numero": "2003",
+          "saldo": 750000
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "nombre": "Pedro Silva",
+      "rut": "34567890-1",
+      "cuentaRut": null,
+      "cuentasAhorro": [
+        {
+          "numero": "2004",
+          "saldo": 1000000
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "nombre": "Ana Torres",
+      "rut": "45678901-2",
+      "cuentaRut": {
+        "numero": "1003",
+        "saldo": 100000
+      },
+      "cuentasAhorro": []
+    }
+  ]
+}

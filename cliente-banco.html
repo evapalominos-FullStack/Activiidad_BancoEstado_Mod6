@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BancoEstado - Sistema de Cuentas</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #003d6d 0%, #0066b3 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        header {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        h1 {
+            color: #003d6d;
+            font-size: 2em;
+        }
+
+        .subtitle {
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .panel {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .panel h2 {
+            color: #003d6d;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #0066b3;
+            padding-bottom: 10px;
+        }
+
+        .botones-grupo {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-bottom: 15px;
+        }
+
+        button {
+            padding: 12px 20px;
+            background: #0066b3;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        button:hover {
+            background: #003d6d;
+            transform: translateY(-2px);
+        }
+
+        .btn-eliminar {
+            background: #dc3545;
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .btn-eliminar:hover {
+            background: #c82333;
+        }
+
+        .btn-agregar {
+            background: #28a745;
+            padding: 6px 12px;
+            font-size: 12px;
+        }
+
+        .btn-agregar:hover {
+            background: #218838;
+        }
+
+        .resultados {
+            margin-top: 20px;
+        }
+
+        .cliente-card {
+            background: #f8f9fa;
+            border-left: 4px solid #0066b3;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 5px;
+        }
+
+        .cliente-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .cliente-nombre {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #003d6d;
+        }
+
+        .cliente-rut {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .cuentas-info {
+            margin-top: 10px;
+            padding-left: 20px;
+        }
+
+        .cuenta-item {
+            background: white;
+            padding: 10px;
+            margin: 5px 0;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .cuenta-tipo {
+            font-weight: bold;
+            color: #0066b3;
+        }
+
+        .formulario {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 5px;
+            margin-top: 15px;
+        }
+
+        .campo {
+            margin-bottom: 15px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #0066b3;
+        }
+
+        .mensaje {
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            font-weight: bold;
+        }
+
+        .mensaje-exito {
+            background: #d4edda;
+            color: #155724;
+            border-left: 4px solid #28a745;
+        }
+
+        .mensaje-error {
+            background: #f8d7da;
+            color: #721c24;
+            border-left: 4px solid #dc3545;
+        }
+
+        .oculto {
+            display: none;
+        }
+
+        .grid-formularios {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .grid-formularios {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🏦 BancoEstado</h1>
+            <p class="subtitle">Sistema de Gestión de Cuentas - Panel de Ejecutivos</p>
+        </header>
+
+        <!-- PANEL DE CONSULTAS -->
+        <div class="panel">
+            <h2>📋 Consultar Clientes</h2>
+            <div class="botones-grupo">
+                <button onclick="listarTodos()">Ver Todos los Clientes</button>
+                <button onclick="listarConCuentaRut()">Ver Clientes con Cuenta Rut</button>
+            </div>
+            <div id="resultados" class="resultados"></div>
+        </div>
+
+        <!-- PANEL DE AGREGAR CLIENTES NUEVOS -->
+        <div class="panel">
+            <h2>➕ Agregar Cliente Nuevo</h2>
+            <div class="grid-formularios">
+                <!-- Formulario: Cliente + Cuenta Rut -->
+                <div class="formulario">
+                    <h3>Cliente Nuevo con Cuenta Rut</h3>
+                    <div class="campo">
+                        <label>Nombre Completo:</label>
+                        <input type="text" id="nuevoRutNombre" placeholder="Ej: Juan Pérez">
+                    </div>
+                    <div class="campo">
+                        <label>RUT:</label>
+                        <input type="text" id="nuevoRutRut" placeholder="Ej: 12345678-9">
+                    </div>
+                    <div class="campo">
+                        <label>Saldo Inicial:</label>
+                        <input type="number" id="nuevoRutSaldo" placeholder="Ej: 100000" value="0">
+                    </div>
+                    <button onclick="agregarClienteConRut()">Crear Cliente con Cuenta Rut</button>
+                </div>
+
+                <!-- Formulario: Cliente + Cuenta Ahorro -->
+                <div class="formulario">
+                    <h3>Cliente Nuevo con Cuenta Ahorro</h3>
+                    <div class="campo">
+                        <label>Nombre Completo:</label>
+                        <input type="text" id="nuevoAhorroNombre" placeholder="Ej: María González">
+                    </div>
+                    <div class="campo">
+                        <label>RUT:</label>
+                        <input type="text" id="nuevoAhorroRut" placeholder="Ej: 23456789-0">
+                    </div>
+                    <div class="campo">
+                        <label>Saldo Inicial:</label>
+                        <input type="number" id="nuevoAhorroSaldo" placeholder="Ej: 500000" value="0">
+                    </div>
+                    <button onclick="agregarClienteConAhorro()">Crear Cliente con Cuenta Ahorro</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- PANEL DE AGREGAR CUENTAS A CLIENTES EXISTENTES -->
+        <div class="panel">
+            <h2>💳 Agregar Cuentas a Cliente Existente</h2>
+            <div class="grid-formularios">
+                <!-- Formulario: Agregar Cuenta Rut -->
+                <div class="formulario">
+                    <h3>Agregar Cuenta Rut</h3>
+                    <div class="campo">
+                        <label>Seleccionar Cliente:</label>
+                        <select id="clienteParaRut">
+                            <option value="">Cargar clientes...</option>
+                        </select>
+                    </div>
+                    <div class="campo">
+                        <label>Saldo Inicial:</label>
+                        <input type="number" id="saldoNuevaRut" placeholder="Ej: 50000" value="0">
+                    </div>
+                    <button onclick="agregarCuentaRut()">Agregar Cuenta Rut</button>
+                </div>
+
+                <!-- Formulario: Agregar Cuenta Ahorro -->
+                <div class="formulario">
+                    <h3>Agregar Cuenta Ahorro</h3>
+                    <div class="campo">
+                        <label>Seleccionar Cliente:</label>
+                        <select id="clienteParaAhorro">
+                            <option value="">Cargar clientes...</option>
+                        </select>
+                    </div>
+                    <div class="campo">
+                        <label>Saldo Inicial:</label>
+                        <input type="number" id="saldoNuevaAhorro" placeholder="Ej: 200000" value="0">
+                    </div>
+                    <button onclick="agregarCuentaAhorro()">Agregar Cuenta Ahorro</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="mensajes"></div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:3000';
+
+        // ============================================
+        // FUNCIONES DE CONSULTA
+        // ============================================
+
+        async function listarTodos() {
+            const resultadosDiv = document.getElementById('resultados');
+            resultadosDiv.innerHTML = '<p>Cargando...</p>';
+
+            try {
+                const respuesta = await fetch(`${API_URL}/clientes`);
+                const datos = await respuesta.json();
+
+                if (!respuesta.ok) throw new Error(datos.mensaje);
+
+                mostrarClientes(datos.clientes);
+                cargarSelectsClientes(datos.clientes);
+
+            } catch (error) {
+                resultadosDiv.innerHTML = `<div class="mensaje mensaje-error">❌ ${error.message}</div>`;
+            }
+        }
+
+        async function listarConCuentaRut() {
+            const resultadosDiv = document.getElementById('resultados');
+            resultadosDiv.innerHTML = '<p>Cargando...</p>';
+
+            try {
+                const respuesta = await fetch(`${API_URL}/clientes/con-cuenta-rut`);
+                const datos = await respuesta.json();
+
+                if (!respuesta.ok) throw new Error(datos.mensaje);
+
+                mostrarClientes(datos.clientes);
+
+            } catch (error) {
+                resultadosDiv.innerHTML = `<div class="mensaje mensaje-error">❌ ${error.message}</div>`;
+            }
+        }
+
+        function mostrarClientes(clientes) {
+            const resultadosDiv = document.getElementById('resultados');
+            
+            if (clientes.length === 0) {
+                resultadosDiv.innerHTML = '<p>No hay clientes para mostrar</p>';
+                return;
+            }
+
+            let html = `<h3>Total de clientes: ${clientes.length}</h3>`;
+
+            clientes.forEach(cliente => {
+                html += `
+                    <div class="cliente-card">
+                        <div class="cliente-header">
+                            <div>
+                                <div class="cliente-nombre">${cliente.nombre}</div>
+                                <div class="cliente-rut">RUT: ${cliente.rut} | ID: ${cliente.id}</div>
+                            </div>
+                            <button class="btn-eliminar" onclick="eliminarCliente(${cliente.id}, '${cliente.nombre}')">
+                                🗑️ Eliminar Cliente
+                            </button>
+                        </div>
+                        <div class="cuentas-info">
+                            <strong>Cuentas:</strong>
+                `;
+
+                // Cuenta Rut
+                if (cliente.cuentaRut) {
+                    html += `
+                        <div class="cuenta-item">
+                            <div>
+                                <span class="cuenta-tipo">💳 Cuenta Rut</span>
+                                <span> | Nº ${cliente.cuentaRut.numero} | Saldo: $${cliente.cuentaRut.saldo.toLocaleString('es-CL')}</span>
+                            </div>
+                            <button class="btn-eliminar" onclick="eliminarCuentaRut(${cliente.id}, '${cliente.nombre}')">
+                                🗑️
+                            </button>
+                        </div>
+                    `;
+                } else {
+                    html += `<div class="cuenta-item" style="color: #999;">Sin Cuenta Rut</div>`;
+                }
+
+                // Cuentas de Ahorro
+                if (cliente.cuentasAhorro.length > 0) {
+                    cliente.cuentasAhorro.forEach(cuenta => {
+                        html += `
+                            <div class="cuenta-item">
+                                <div>
+                                    <span class="cuenta-tipo">💰 Cuenta Ahorro</span>
+                                    <span> | Nº ${cuenta.numero} | Saldo: $${cuenta.saldo.toLocaleString('es-CL')}</span>
+                                </div>
+                                <button class="btn-eliminar" onclick="eliminarCuentaAhorro(${cliente.id}, '${cuenta.numero}', '${cliente.nombre}')">
+                                    🗑️
+                                </button>
+                            </div>
+                        `;
+                    });
+                } else {
+                    html += `<div class="cuenta-item" style="color: #999;">Sin Cuentas de Ahorro</div>`;
+                }
+
+                html += `</div></div>`;
+            });
+
+            resultadosDiv.innerHTML = html;
+        }
+
+        // ============================================
+        // FUNCIONES DE AGREGAR
+        // ============================================
+
+        async function agregarClienteConRut() {
+            const nombre = document.getElementById('nuevoRutNombre').value.trim();
+            const rut = document.getElementById('nuevoRutRut').value.trim();
+            const saldo = document.getElementById('nuevoRutSaldo').value;
+
+            if (!nombre || !rut) {
+                mostrarMensaje('Complete todos los campos obligatorios', 'error');
+                return;
+            }
+
+            try {
+                const respuesta = await fetch(`${API_URL}/clientes/nuevo-con-rut`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nombre, rut, saldoInicial: parseInt(saldo) })
+                });
+
+                const datos = await respuesta.json();
+                if (!respuesta.ok) throw new Error(datos.mensaje);
+
+                mostrarMensaje('✅ ' + datos.mensaje, 'exito');
+                
+                // Limpiar formulario
+                document.getElementById('nuevoRutNombre').value = '';
+                document.getElementById('nuevoRutRut').value = '';
+                document.getElementById('nuevoRutSaldo').value = '0';
+
+                // Recargar lista
+                setTimeout(listarTodos, 1000);
+
+            } catch (error) {
+                mostrarMensaje('❌ ' + error.message, 'error');
+            }
+        }
+
+        async function agregarClienteConAhorro() {
+            const nombre = document.getElementById('nuevoAhorroNombre').value.trim();
+            const rut = document.getElementById('nuevoAhorroRut').value.trim();
+            const saldo = document.getElementById('nuevoAhorroSaldo').value;
+
+            if (!nombre || !rut) {
+                mostrarMensaje('Complete todos los campos obligatorios', 'error');
+                return;
+            }
+
+            try {
+                const respuesta = await fetch(`${API_URL}/clientes/nuevo-con-ahorro`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ nombre, rut, saldoInicial: parseInt(saldo) })
+                });
+
+                const datos = await respuesta.json();
+                if (!respuesta.ok) throw new Error(datos.mensaje);
+
+                mostrarMensaje('✅ ' + datos.mensaje, 'exito');
+                
+                // Limpiar formulario
+                document.getElementById('nuevoAhorroNombre').value = '';
+                document.getElementById('nuevoAhorroRut').value = '';
+                document.getElementById('nuevoAhorroSaldo').value = '0';
+
+                setTimeout(listarTodos, 1000);
+
+            } catch (error) {
+                mostrarMensaje('❌ ' + error.message, 'error');
+            }
+        }
+
+        async function agregarCuentaRut() {
+            const clienteId = document.getElementById('clienteParaRut').value;
+            const saldo = document.getElementById('saldoNuevaRut').value;
+
+            if (!clienteId) {
+                mostrarMensaje('Selecciona un cliente', 'error');
+                return;
+            }
+
+            try {
+                const respuesta = await fetch(`${API_URL}/clientes/agregar-cuenta-rut`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ clienteId: parseInt(clienteId), saldoInicial: parseInt(saldo) })
+                });
+
+                const datos = await respuesta.json();
+                if (!respuesta.ok) throw new Error(datos.mensaje);
+
+                mostrarMensaje('✅ ' + datos.mensaje, 'exito');
+                document.getElementById('saldoNuevaRut').value = '0';
+                setTimeout(listarTodos, 1000);
+
+            } catch (error) {
+                mostrarMensaje('❌ ' + error.message, 'error');
+            }
+        }
+
+        async function agregarCuentaAhorro() {
+            const clienteId = document.getElementById('clienteParaAhorro').value;
+            const saldo = document.getElementById('saldoNuevaAhorro').value;
+
+            if (!clienteId) {
+                mostrarMensaje('Selecciona un cliente', 'error');
+                return;
+            }
+
+            try {
+                const respuesta = await fetch(`${API_URL}/clientes/agregar-cuenta-ahorro`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ clienteId: parseInt(clienteId), saldoInicial: parseInt(saldo) })
+                });
+
+                const datos = await respuesta.json();
+                if (!respuesta.ok) throw new Error(datos.mensaje);
+
+                mostrarMensaje('✅ ' + datos.mensaje, 'exito');
+                document.getElementById('saldoNuevaAhorro').value = '0';
+                setTimeout(listarTodos, 1000);
+
+            } catch (error) {
+                mostrarMensaje('❌ ' + error.message, 'error');
+            }
+        }
+
+        // ============================================
+        // FUNCIONES DE ELIMINAR
+        // ============================================
+
+        async function eliminarCliente(id, nombre) {
+            if (!confirm(`¿Eliminar a ${nombre} y TODAS sus cuentas?`)) return;
+
+            try {
+                const respuesta = await fetch(`${API_URL}/clientes/${id}`, { method: 'DELETE' });
+                const datos = await respuesta.json();
+                if (!respuesta.ok) throw new Error(datos.mensaje);
+
+                mostrarMensaje('✅ ' + datos.mensaje, 'exito');
+                setTimeout(listarTodos, 1000);
+
+            } catch (error) {
+                mostrarMensaje('❌ ' + error.message, 'error');
+            }
+        }
+
+        async function eliminarCuentaRut(id, nombre) {
+            if (!confirm(`¿Eliminar Cuenta Rut de ${nombre}?`)) return;
+
+            try {
+                const respuesta = await fetch(`${API_URL}/clientes/${id}/cuenta-rut`, { method: 'DELETE' });
+                const datos = await respuesta.json();
+                if (!respuesta.ok) throw new Error(datos.mensaje);
+
+                mostrarMensaje('✅ ' + datos.mensaje, 'exito');
+                setTimeout(listarTodos, 1000);
+
+            } catch (error) {
+                mostrarMensaje('❌ ' + error.message, 'error');
+            }
+        }
+
+        async function eliminarCuentaAhorro(clienteId, numeroCuenta, nombre) {
+            if (!confirm(`¿Eliminar Cuenta de Ahorro Nº ${numeroCuenta} de ${nombre}?`)) return;
+
+            try {
+                const respuesta = await fetch(
+                    `${API_URL}/clientes/${clienteId}/cuenta-ahorro/${numeroCuenta}`,
+                    { method: 'DELETE' }
+                );
+                const datos = await respuesta.json();
+                if (!respuesta.ok) throw new Error(datos.mensaje);
+
+                mostrarMensaje('✅ ' + datos.mensaje, 'exito');
+                setTimeout(listarTodos, 1000);
+
+            } catch (error) {
+                mostrarMensaje('❌ ' + error.message, 'error');
+            }
+        }
+
+        // ============================================
+        // FUNCIONES AUXILIARES
+        // ============================================
+
+        async function cargarSelectsClientes(clientes) {
+            const selectRut = document.getElementById('clienteParaRut');
+            const selectAhorro = document.getElementById('clienteParaAhorro');
+
+            // Limpiar
+            selectRut.innerHTML = '<option value="">Selecciona un cliente...</option>';
+            selectAhorro.innerHTML = '<option value="">Selecciona un cliente...</option>';
+
+            clientes.forEach(cliente => {
+                // Para Cuenta Rut: solo clientes sin Cuenta Rut
+                if (!cliente.cuentaRut) {
+                    selectRut.innerHTML += `<option value="${cliente.id}">${cliente.nombre} (${cliente.rut})</option>`;
+                }
+
+                // Para Cuenta Ahorro: todos los clientes
+                selectAhorro.innerHTML += `<option value="${cliente.id}">${cliente.nombre} (${cliente.rut})</option>`;
+            });
+        }
+
+        function mostrarMensaje(texto, tipo) {
+            const mensajesDiv = document.getElementById('mensajes');
+            const clase = tipo === 'exito' ? 'mensaje-exito' : 'mensaje-error';
+            
+            mensajesDiv.innerHTML = `<div class="mensaje ${clase}">${texto}</div>`;
+
+            setTimeout(() => {
+                mensajesDiv.innerHTML = '';
+            }, 5000);
+        }
+
+        // Cargar clientes al inicio
+        window.addEventListener('load', listarTodos);
+    </script>
+</body>
+</html>
